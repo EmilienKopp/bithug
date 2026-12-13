@@ -1,0 +1,49 @@
+{
+    "name": "splitstack/bithug",
+    "description": "Painless GitHub App integration for PHP: installation-token auth as a clean handle, plus the manifest-flow setup GitHub makes you click through by hand.",
+    "keywords": ["github", "github-app", "jwt", "installation-token", "manifest", "psr-18"],
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Emilien Kopp",
+            "email": "emilien.kopp@gmail.com"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "ext-openssl": "*",
+        "firebase/php-jwt": "^7.0",
+        "php-http/discovery": "^1.19",
+        "psr/http-client": "^1.0",
+        "psr/http-client-implementation": "*",
+        "psr/http-factory": "^1.0",
+        "psr/http-factory-implementation": "*",
+        "psr/http-message": "^1.1 || ^2.0",
+        "psr/simple-cache": "^2.0 || ^3.0"
+    },
+    "require-dev": {
+        "guzzlehttp/guzzle": "^7.8",
+        "phpunit/phpunit": "^10.5 || ^11.0"
+    },
+    "suggest": {
+        "guzzlehttp/guzzle": "A PSR-18 HTTP client and PSR-17 factories, if your app does not already ship one."
+    },
+    "autoload": {
+        "psr-4": {
+            "Bithug\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Bithug\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "php-http/discovery": true
+        },
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
