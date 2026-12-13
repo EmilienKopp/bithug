@@ -23,6 +23,22 @@ final class Config
     ) {
     }
 
+    public static function fromEnv(): self
+    {
+        $env = static fn (string $key): ?string => (($v = getenv($key)) === false || $v === '') ? null : $v;
+
+        return new self(
+            auth: $env('BITHUG_AUTH') ?? 'installation',
+            appId: $env('BITHUG_APP_ID'),
+            privateKey: $env('BITHUG_PRIVATE_KEY'),
+            installationId: $env('BITHUG_INSTALLATION_ID'),
+            pat: $env('BITHUG_TOKEN'),
+            apiUrl: $env('BITHUG_API_URL') ?? 'https://api.github.com',
+            cachePrefix: $env('BITHUG_CACHE_PREFIX') ?? 'bithug',
+            leeway: (int) ($env('BITHUG_CACHE_LEEWAY') ?? 60),
+        );
+    }
+
     /**
      * @param  array<string, mixed>  $config
      */

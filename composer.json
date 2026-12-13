@@ -19,8 +19,12 @@
         "psr/http-factory": "^1.0",
         "psr/http-factory-implementation": "*",
         "psr/http-message": "^1.1 || ^2.0",
-        "psr/simple-cache": "^2.0 || ^3.0"
+        "psr/simple-cache": "^2.0 || ^3.0",
+        "symfony/console": "^6.4 || ^7.0"
     },
+    "bin": [
+        "bin/bithug"
+    ],
     "require-dev": {
         "guzzlehttp/guzzle": "^7.8",
         "phpunit/phpunit": "^10.5 || ^11.0"
