@@ -20,6 +20,21 @@ use Throwable;
 #[AsCommand(name: 'create-app', description: 'Create a GitHub App via the manifest flow and write its credentials to .env.')]
 final class CreateAppCommand extends Command
 {
+    /**
+     * Common scopes offered interactively, each defaulting to read-only.
+     * Tweak the level afterwards in the app's settings.
+     */
+    private const COMMON_PERMISSIONS = [
+        'metadata',
+        'contents',
+        'pull_requests',
+        'issues',
+        'checks',
+        'actions',
+        'deployments',
+        'members',
+    ];
+
     protected function configure(): void
     {
         $this
@@ -45,12 +60,22 @@ final class CreateAppCommand extends Command
             return Command::FAILURE;
         }
 
+        $permissions = $this->parsePermissions($input->getOption('permission'));
+
+        if ($permissions === [] && $input->isInteractive()) {
+            $permissions = $this->askPermissions($io);
+        }
+
+        if ($permissions === []) {
+            $io->warning('No permissions requested. GitHub 404s the install for an app that asks for nothing, so you will not be able to install this one until you add a permission in its settings.');
+        }
+
         $manifest = new Manifest(
             name: trim($name),
             redirectUrl: (string) $input->getOption('redirect'),
             webhookUrl: $input->getOption('webhook-url'),
             public: (bool) $input->getOption('public'),
-            permissions: $this->parsePermissions($input->getOption('permission')),
+            permissions: $permissions,
             events: array_values($input->getOption('event')),
         );
 
@@ -96,12 +121,41 @@ final class CreateAppCommand extends Command
         $parsed = [];
 
         foreach ($permissions as $permission) {
-            if (! str_contains($permission, ':')) {
+            [$scope, $level] = str_contains($permission, ':')
+                ? explode(':', $permission, 2)
+                : [$permission, 'read'];
+
+            if (trim($scope) === '') {
                 continue;
             }
 
-            [$scope, $level] = explode(':', $permission, 2);
             $parsed[trim($scope)] = trim($level);
+        }
+
+        return $parsed;
+    }
+
+    /**
+     * Interactive fallback when no --permission was given: pick from common
+     * scopes, each granted read-only. Returns [] if the user picks nothing.
+     *
+     * @return array<string, string>
+     */
+    private function askPermissions(SymfonyStyle $io): array
+    {
+        $io->note('A GitHub App needs at least one permission to be installable. Pick the scopes it needs (granted read-only; raise them later in the app settings).');
+
+        $chosen = $io->choice(
+            'Permissions to request',
+            self::COMMON_PERMISSIONS,
+            'metadata',
+            true,
+        );
+
+        $parsed = [];
+
+        foreach ($chosen as $scope) {
+            $parsed[$scope] = 'read';
         }
 
         return $parsed;
