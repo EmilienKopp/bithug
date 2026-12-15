@@ -18,7 +18,7 @@ final class Application
         $cwd ??= (string) getcwd();
         self::loadEnv($cwd.'/.env');
 
-        $app = new BaseApplication('bithug', '0.1.0');
+        $app = new BaseApplication('bithug', self::version());
         $app->addCommands([
             new CreateAppCommand(),
             new InstallCommand(),
@@ -27,6 +27,14 @@ final class Application
         ]);
 
         return $app;
+    }
+
+    private static function version(): string
+    {
+        $file = dirname(__DIR__, 2).'/VERSION';
+        $version = is_file($file) ? trim((string) file_get_contents($file)) : '';
+
+        return $version === '' ? 'dev' : $version;
     }
 
     private static function loadEnv(string $path): void
