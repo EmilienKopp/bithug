@@ -1,5 +1,9 @@
 # bithug
 
+[![tests](https://github.com/EmilienKopp/bithug/actions/workflows/tests.yml/badge.svg)](https://github.com/EmilienKopp/bithug/actions/workflows/tests.yml)
+[![Latest Version](https://img.shields.io/packagist/v/splitstack/bithug.svg)](https://packagist.org/packages/splitstack/bithug)
+[![License](https://img.shields.io/packagist/l/splitstack/bithug.svg)](LICENSE)
+
 Painless GitHub **App** integration for PHP. Installation-token auth behind one
 clean handle, plus a CLI that automates the GitHub setup you normally click
 through by hand.
