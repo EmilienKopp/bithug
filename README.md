@@ -87,7 +87,7 @@ in the working directory.
 | `bithug install` | List the app's installations and their ids. `--write` saves the id to `.env`. |
 | `bithug token` | Mint and print a token for the configured auth mode. |
 | `bithug doctor` | Verify the app id, key, and installation line up and the token exchange works. |
-| `bithug discussions <owner/repo>…` | Browse a repo's GitHub Discussions in an interactive TUI, and mirror them to local markdown. |
+| `bithug discussions pull <owner/repo>…` | Pull Discussions to local markdown; edit your comments and `push` them back. Run with no action for the interactive dashboard. |
 
 ### Bootstrapping an app from scratch
 
@@ -130,30 +130,41 @@ vendor/bin/bithug doctor
 Create the app under an organization with `--org acme`. Point at GitHub
 Enterprise Server by setting `BITHUG_API_URL`.
 
-### Mirroring Discussions
+### Discussions: pull, edit, push
 
-Discussions are the one GitHub surface the REST API does not expose, so they are
-easy to lose track of. `bithug discussions` reads them over GraphQL and brings
-them into your repo as plain markdown.
-
-```bash
-bithug discussions acme/widgets acme/docs
-```
-
-An interactive browser opens: `↑`/`↓` to move, `enter` to read a discussion
-(with its comment thread and replies), `m` to mirror the current one to disk,
-`a` to mirror all, `q` to quit. Each mirror writes
-`docs/discussions/<repo>/<number>-<slug>.md` with YAML frontmatter.
-
-To mirror everything without the TUI (CI, or no TTY):
+Discussions are the one GitHub surface the REST API does not expose and the
+hardest to keep track of. `bithug discussions` treats them like a repo you can
+pull, edit locally, and push back: a git-style sync for your own comments.
 
 ```bash
-bithug discussions acme/widgets --mirror --dir docs/discussions
+# Pull discussions to local markdown (one file + a .sync.json sidecar each)
+bithug discussions pull acme/widgets acme/docs --dir docs/discussions
 ```
 
-The browser needs `soloterm/screen` (`composer require soloterm/screen`); without
-it, `discussions` falls back to mirroring. Auth reuses the `token()` handle when
-`BITHUG_*` is configured, otherwise your logged-in `gh` CLI.
+Each file wraps *your* body, comments, and replies in `<!--bithug:...-->`
+anchors; everyone else's comments are read-only context. Edit the anchored text
+in your own editor, add a new comment or reply in the create-slots, then:
+
+```bash
+bithug discussions status            # show what you changed
+bithug discussions push --dry-run    # preview; checks remote conflicts, writes nothing
+bithug discussions push              # push your edits back to GitHub
+```
+
+Push guards every edit: if a comment moved on GitHub since you pulled, it is
+flagged as a conflict and skipped rather than clobbering the remote. `sync` is
+an alias for `push`. After a clean push the discussion is re-pulled so new
+comments gain their own anchors.
+
+Run it with no action for the interactive dashboard (status table + pull / push
+/ open-in-`$EDITOR`):
+
+```bash
+bithug discussions
+```
+
+Auth reuses the `token()` handle when `BITHUG_*` is configured, otherwise your
+logged-in `gh` CLI. `BITHUG_API_URL` points it at GitHub Enterprise Server.
 
 ## Configuration
 

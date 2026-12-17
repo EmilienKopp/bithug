@@ -20,6 +20,8 @@ final class Comment
         public readonly bool $isAnswer,
         public readonly array $replies,
         public readonly int $replyTotal,
+        public readonly string $id = '',
+        public readonly bool $viewerDidAuthor = false,
     ) {
     }
 
@@ -41,6 +43,8 @@ final class Comment
                 is_array($replyNodes) ? array_values($replyNodes) : [],
             ),
             replyTotal: is_array($replies) ? (int) ($replies['totalCount'] ?? 0) : 0,
+            id: (string) ($node['id'] ?? ''),
+            viewerDidAuthor: (bool) ($node['viewerDidAuthor'] ?? false),
         );
     }
 

@@ -13,6 +13,7 @@
         "php": "^8.2",
         "ext-openssl": "*",
         "firebase/php-jwt": "^7.0",
+        "laravel/prompts": "^0.3.29",
         "php-http/discovery": "^1.19",
         "psr/http-client": "^1.0",
         "psr/http-client-implementation": "*",
@@ -27,12 +28,10 @@
     ],
     "require-dev": {
         "guzzlehttp/guzzle": "^7.8",
-        "phpunit/phpunit": "^10.5 || ^11.0",
-        "soloterm/screen": "^1.1"
+        "phpunit/phpunit": "^10.5 || ^11.0"
     },
     "suggest": {
-        "guzzlehttp/guzzle": "A PSR-18 HTTP client and PSR-17 factories, if your app does not already ship one.",
-        "soloterm/screen": "Enables the interactive `discussions` browser (otherwise it mirrors to disk)."
+        "guzzlehttp/guzzle": "A PSR-18 HTTP client and PSR-17 factories, if your app does not already ship one."
     },
     "autoload": {
         "psr-4": {

@@ -4,7 +4,3 @@ composer.lock
 .phpunit.result.cache
 /.serena/
 IDEA.md
-
-# elephc: keep the source + pinned manifest/lock, ignore the compiled binary
-/native/bithug-discussions
-/native/*.o

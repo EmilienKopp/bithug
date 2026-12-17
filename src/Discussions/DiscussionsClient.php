@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Bithug\Discussions;
 
-use Http\Discovery\Psr17FactoryDiscovery;
-use Http\Discovery\Psr18ClientDiscovery;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
@@ -21,47 +19,32 @@ use RuntimeException;
  */
 final class DiscussionsClient
 {
-    private const QUERY = <<<'GRAPHQL'
-    query($owner:String!, $repo:String!, $cursor:String) {
-      repository(owner:$owner, name:$repo) {
-        discussions(first:30, after:$cursor, orderBy:{field:UPDATED_AT, direction:DESC}) {
-          pageInfo { hasNextPage endCursor }
-          nodes {
-            number title body url createdAt updatedAt
-            category { name }
-            author { login }
-            comments(first:100) {
-              totalCount
-              nodes {
-                author { login } body createdAt isAnswer
-                replies(first:50) {
-                  totalCount
-                  nodes { author { login } body createdAt }
-                }
-              }
-            }
-          }
+    private const FIELDS = <<<'GRAPHQL'
+    id number title body url createdAt updatedAt viewerDidAuthor
+    category { name }
+    author { login }
+    comments(first:100) {
+      totalCount
+      nodes {
+        id author { login } body createdAt isAnswer viewerDidAuthor
+        replies(first:50) {
+          totalCount
+          nodes { id author { login } body createdAt viewerDidAuthor }
         }
       }
     }
     GRAPHQL;
 
-    private ClientInterface $http;
-
-    private RequestFactoryInterface $requestFactory;
-
-    private StreamFactoryInterface $streamFactory;
+    private GraphQL $graphql;
 
     public function __construct(
-        private readonly string $token,
-        private readonly string $apiUrl = 'https://api.github.com',
+        string $token,
+        string $apiUrl = 'https://api.github.com',
         ?ClientInterface $http = null,
         ?RequestFactoryInterface $requestFactory = null,
         ?StreamFactoryInterface $streamFactory = null,
     ) {
-        $this->http = $http ?? Psr18ClientDiscovery::find();
-        $this->requestFactory = $requestFactory ?? Psr17FactoryDiscovery::findRequestFactory();
-        $this->streamFactory = $streamFactory ?? Psr17FactoryDiscovery::findStreamFactory();
+        $this->graphql = new GraphQL($token, $apiUrl, $http, $requestFactory, $streamFactory);
     }
 
     /**
@@ -74,9 +57,18 @@ final class DiscussionsClient
         $discussions = [];
         $cursor = null;
 
+        $query = 'query($owner:String!, $repo:String!, $cursor:String) {
+          repository(owner:$owner, name:$repo) {
+            discussions(first:30, after:$cursor, orderBy:{field:UPDATED_AT, direction:DESC}) {
+              pageInfo { hasNextPage endCursor }
+              nodes { '.self::FIELDS.' }
+            }
+          }
+        }';
+
         do {
-            $page = $this->graphql(['owner' => $owner, 'repo' => $repo, 'cursor' => $cursor]);
-            $repository = $page['data']['repository'] ?? null;
+            $data = $this->graphql->run($query, ['owner' => $owner, 'repo' => $repo, 'cursor' => $cursor]);
+            $repository = $data['repository'] ?? null;
 
             if (! is_array($repository)) {
                 throw new RuntimeException(sprintf(
@@ -102,41 +94,20 @@ final class DiscussionsClient
     }
 
     /**
-     * @param  array<string, mixed>  $variables
-     * @return array<string, mixed>
+     * A single discussion by number, or null if it does not exist. Used to
+     * re-pull after a push so new comments gain their editable anchors.
      */
-    private function graphql(array $variables): array
+    public function one(string $owner, string $repo, int $number): ?Discussion
     {
-        $payload = json_encode(['query' => self::QUERY, 'variables' => $variables], JSON_THROW_ON_ERROR);
+        $query = 'query($owner:String!, $repo:String!, $number:Int!) {
+          repository(owner:$owner, name:$repo) {
+            discussion(number:$number) { '.self::FIELDS.' }
+          }
+        }';
 
-        $request = $this->requestFactory
-            ->createRequest('POST', rtrim($this->apiUrl, '/').'/graphql')
-            ->withHeader('Authorization', 'Bearer '.$this->token)
-            ->withHeader('Accept', 'application/vnd.github+json')
-            ->withHeader('User-Agent', 'bithug')
-            ->withHeader('Content-Type', 'application/json')
-            ->withBody($this->streamFactory->createStream($payload));
+        $data = $this->graphql->run($query, ['owner' => $owner, 'repo' => $repo, 'number' => $number]);
+        $node = $data['repository']['discussion'] ?? null;
 
-        $response = $this->http->sendRequest($request);
-        $status = $response->getStatusCode();
-        $body = (string) $response->getBody();
-
-        if ($status < 200 || $status >= 300) {
-            throw new RuntimeException(sprintf('GitHub GraphQL rejected the request (HTTP %d): %s', $status, $body));
-        }
-
-        /** @var array<string, mixed>|null $data */
-        $data = json_decode($body, true);
-        if (! is_array($data)) {
-            throw new RuntimeException('GitHub GraphQL returned an unreadable response.');
-        }
-
-        if (isset($data['errors']) && is_array($data['errors']) && $data['errors'] !== []) {
-            $first = $data['errors'][0] ?? [];
-            $message = is_array($first) ? (string) ($first['message'] ?? 'unknown error') : 'unknown error';
-            throw new RuntimeException('GitHub GraphQL error: '.$message);
-        }
-
-        return $data;
+        return is_array($node) ? Discussion::fromNode($node) : null;
     }
 }

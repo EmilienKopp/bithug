@@ -24,6 +24,8 @@ final class Discussion
         public readonly string $updatedAt,
         public readonly array $comments,
         public readonly int $commentTotal,
+        public readonly string $id = '',
+        public readonly bool $viewerDidAuthor = false,
     ) {
     }
 
@@ -51,6 +53,8 @@ final class Discussion
                 is_array($commentNodes) ? array_values($commentNodes) : [],
             ),
             commentTotal: is_array($comments) ? (int) ($comments['totalCount'] ?? 0) : 0,
+            id: (string) ($node['id'] ?? ''),
+            viewerDidAuthor: (bool) ($node['viewerDidAuthor'] ?? false),
         );
     }
 

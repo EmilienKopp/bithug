@@ -13,6 +13,8 @@ final class Reply
         public readonly string $author,
         public readonly string $createdAt,
         public readonly string $body,
+        public readonly string $id = '',
+        public readonly bool $viewerDidAuthor = false,
     ) {
     }
 
@@ -25,6 +27,8 @@ final class Reply
             author: self::login($node),
             createdAt: (string) ($node['createdAt'] ?? ''),
             body: (string) ($node['body'] ?? ''),
+            id: (string) ($node['id'] ?? ''),
+            viewerDidAuthor: (bool) ($node['viewerDidAuthor'] ?? false),
         );
     }
 
