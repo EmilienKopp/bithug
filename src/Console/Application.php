@@ -24,6 +24,7 @@ final class Application
             new InstallCommand(),
             new TokenCommand(),
             new DoctorCommand(),
+            new DiscussionsCommand(),
         ]);
 
         return $app;

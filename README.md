@@ -87,6 +87,7 @@ in the working directory.
 | `bithug install` | List the app's installations and their ids. `--write` saves the id to `.env`. |
 | `bithug token` | Mint and print a token for the configured auth mode. |
 | `bithug doctor` | Verify the app id, key, and installation line up and the token exchange works. |
+| `bithug discussions <owner/repo>…` | Browse a repo's GitHub Discussions in an interactive TUI, and mirror them to local markdown. |
 
 ### Bootstrapping an app from scratch
 
@@ -128,6 +129,31 @@ vendor/bin/bithug doctor
 
 Create the app under an organization with `--org acme`. Point at GitHub
 Enterprise Server by setting `BITHUG_API_URL`.
+
+### Mirroring Discussions
+
+Discussions are the one GitHub surface the REST API does not expose, so they are
+easy to lose track of. `bithug discussions` reads them over GraphQL and brings
+them into your repo as plain markdown.
+
+```bash
+bithug discussions acme/widgets acme/docs
+```
+
+An interactive browser opens: `↑`/`↓` to move, `enter` to read a discussion
+(with its comment thread and replies), `m` to mirror the current one to disk,
+`a` to mirror all, `q` to quit. Each mirror writes
+`docs/discussions/<repo>/<number>-<slug>.md` with YAML frontmatter.
+
+To mirror everything without the TUI (CI, or no TTY):
+
+```bash
+bithug discussions acme/widgets --mirror --dir docs/discussions
+```
+
+The browser needs `soloterm/screen` (`composer require soloterm/screen`); without
+it, `discussions` falls back to mirroring. Auth reuses the `token()` handle when
+`BITHUG_*` is configured, otherwise your logged-in `gh` CLI.
 
 ## Configuration
 

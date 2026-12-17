@@ -27,10 +27,12 @@
     ],
     "require-dev": {
         "guzzlehttp/guzzle": "^7.8",
-        "phpunit/phpunit": "^10.5 || ^11.0"
+        "phpunit/phpunit": "^10.5 || ^11.0",
+        "soloterm/screen": "^1.1"
     },
     "suggest": {
-        "guzzlehttp/guzzle": "A PSR-18 HTTP client and PSR-17 factories, if your app does not already ship one."
+        "guzzlehttp/guzzle": "A PSR-18 HTTP client and PSR-17 factories, if your app does not already ship one.",
+        "soloterm/screen": "Enables the interactive `discussions` browser (otherwise it mirrors to disk)."
     },
     "autoload": {
         "psr-4": {
